@@ -1,26 +1,211 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Short laptop screens, where a closing section + footer must still share one screen */
+@custom-variant short {
+  @media (max-height: 800px) {
+    @slot;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme {
+  --color-stone: #dbdad6;
+  --color-stone-deep: #cdcbc5;
+  --color-mist: #e9e8e4;
+  --color-espresso: #504132;
+  --color-espresso-deep: #362b20;
+  --color-ink: #1d1813;
+  --color-taupe: #5e5345;
+  /* Class colours for the timetable: distinct hues within the warm palette */
+  --color-clay: #a8664a;
+  --color-sage: #74805f;
+  --color-sand: #c2a878;
+
+  --radius-card: 1.75rem;
+
+  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-ritual: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    font-size: 112.5%;
+    background: var(--color-stone);
+    color: var(--color-espresso);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--color-stone);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--color-espresso);
+    color: var(--color-stone);
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 1.5px solid currentColor;
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+}
+
+@layer components {
+  /* Display type echoes the wordmark: light, uppercase, airy tracking */
+  .display {
+    font-weight: 300;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  .label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+  }
+  /* Smallest supporting text: never below 13px */
+  .meta {
+    font-size: 0.72rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+  /* Button pairs: full-width stack on phones, inline from sm up */
+  .btn-row {
+    display: grid;
+    gap: 0.75rem;
+  }
+  @media (min-width: 640px) {
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .btn-row-center {
+      justify-content: center;
+    }
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding: 0 1.75rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    transition:
+      background-color 0.35s var(--ease-ritual),
+      color 0.35s var(--ease-ritual),
+      border-color 0.35s var(--ease-ritual),
+      transform 0.2s var(--ease-ritual);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-dark {
+    background: var(--color-espresso);
+    color: var(--color-stone);
+  }
+  .btn-dark:hover {
+    background: var(--color-espresso-deep);
+  }
+  .btn-light {
+    background: var(--color-stone);
+    color: var(--color-espresso);
+  }
+  .btn-light:hover {
+    background: var(--color-white);
+  }
+  .btn-ghost-light {
+    border: 1px solid rgb(255 255 255 / 0.6);
+    color: #fff;
+  }
+  .btn-ghost-light:hover {
+    background: #fff;
+    border-color: #fff;
+    color: var(--color-espresso);
+  }
+  .btn-ghost-dark {
+    border: 1px solid var(--color-espresso);
+    color: var(--color-espresso);
+  }
+  .btn-ghost-dark:hover {
+    background: var(--color-espresso);
+    color: var(--color-stone);
+  }
+  .container-x {
+    width: 100%;
+    max-width: 88rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .container-x {
+      padding-inline: 2.5rem;
+    }
+  }
+  /* 72px on phones up to 144px on wide screens */
+  .section {
+    padding-block: clamp(4rem, 9vw, 8rem);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* Twinkling star field layered on the ceiling photo */
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.star {
+  position: absolute;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.7);
+  animation: twinkle var(--d, 3s) ease-in-out var(--delay, 0s) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star {
+    animation: none;
+    opacity: 0.6;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
 }

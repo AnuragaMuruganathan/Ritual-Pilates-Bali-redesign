@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ritual Pilates UI/UX Audit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #dbdad6; --surface: #e9e8e4; --ink: #1d1813; --text: #3b3026; --muted: #5e5345;
+    --line: rgb(80 65 50 / .16); --brand: #504132; --brand-deep: #362b20;
+    --crit: #9b2c1f; --crit-bg: #f3dcd6; --high: #8a5a00; --high-bg: #f4e6c8;
+    --med: #3d5a73; --med-bg: #dbe5ec; --low: #4f5a43; --low-bg: #e1e6d9;
+    --ok: #2f6b3a; --ok-bg: #d7eadb;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 Montserrat, ui-sans-serif, system-ui, sans-serif; }
+  .wrap { max-width: 72rem; margin: 0 auto; padding: 0 16px; }
+  header.top { background: var(--brand-deep); color: #e9e8e4; padding: 56px 0 40px; }
+  header.top .eyebrow { font-size: 12px; letter-spacing: .24em; text-transform: uppercase; opacity: .75; margin: 0; }
+  h1 { font-weight: 300; text-transform: uppercase; letter-spacing: .06em; font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.05; margin: 12px 0 16px; text-wrap: balance; }
+  header.top p.lead { max-width: 44rem; margin: 0; color: rgb(233 232 228 / .88); }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 20px; font-size: 13px; color: rgb(233 232 228 / .7); }
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: -24px 0 32px; position: relative; }
+  .stat { background: var(--surface); border-radius: 16px; padding: 16px 18px; box-shadow: 0 1px 0 var(--line); }
+  .stat b { display: block; font-size: 32px; font-weight: 300; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+  nav.toc a { font-size: 13px; color: var(--brand); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; background: var(--surface); }
+  nav.toc a:hover { background: var(--brand); color: var(--surface); }
+  section { margin: 0 0 40px; }
+  h2 { font-weight: 300; text-transform: uppercase; letter-spacing: .08em; font-size: clamp(1.4rem, 3.5vw, 2rem); color: var(--ink); margin: 0 0 6px; scroll-margin-top: 16px; }
+  .sec-intro { color: var(--muted); margin: 0 0 16px; max-width: 48rem; }
+  .finding { background: var(--surface); border-radius: 16px; padding: 18px 20px; margin-bottom: 10px; border-left: 4px solid var(--line); }
+  .finding.critical { border-left-color: var(--crit); }
+  .finding.high { border-left-color: var(--high); }
+  .finding.medium { border-left-color: var(--med); }
+  .finding.low { border-left-color: var(--low); }
+  .f-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
+  .f-head h3 { margin: 0; font-size: 16px; font-weight: 600; color: var(--ink); flex: 1 1 22rem; }
+  .sev { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .critical .sev { background: var(--crit-bg); color: var(--crit); }
+  .high .sev { background: var(--high-bg); color: var(--high); }
+  .medium .sev { background: var(--med-bg); color: var(--med); }
+  .low .sev { background: var(--low-bg); color: var(--low); }
+  .finding p { margin: 8px 0 0; }
+  .finding .fix { color: var(--brand); }
+  .finding .fix::before { content: "Fix → "; font-weight: 600; }
+  .where { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .86em; background: rgb(80 65 50 / .08); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 16px; overflow: hidden; font-size: 14px; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .table-scroll { overflow-x: auto; border-radius: 16px; }
+  .tag-ok { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; background: var(--ok-bg); color: var(--ok); padding: 2px 8px; border-radius: 999px; }
+  .note { background: var(--surface); border-radius: 16px; padding: 18px 20px; }
+  .note ul { margin: 8px 0 0; padding-left: 20px; }
+  footer.end { padding: 24px 0 48px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 600px) { .finding { padding: 16px; } th, td { padding: 10px; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Ritual Pilates Studio · ritualpilatesbali.com</p>
+    <h1>UI / UX Audit</h1>
+    <p class="lead">A full review of all six pages (Home, Classes, Pricing, Schedule, FAQs, Contact) at desktop (1440px) and mobile (390px). It checks the code against Vercel's Web Interface Guidelines and reviews screenshots for alignment, spacing, image quality, crowded layouts and visual design.</p>
+    <p class="lead" style="margin-top:16px"><strong>Status:</strong> code-level findings are fixed, except two low-severity items: a hint on links that open a new tab, and the off-centre footer logo lockup (which needs a brand decision). Also still open, because they need new material from the studio: high-resolution replacements for the original photos (the low-res images are still used on the Classes hero, class cards and Pricing), extra photography to stop images repeating, and real instructor bios and client reviews.</p>
+    <div class="meta"><span>Audited 18 Oct 2026</span><span>Next.js 16.4.2 production build</span><span>Each finding names the file and line</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="summary">
+    <div class="stat"><b>50</b><span>Findings</span></div>
+    <div class="stat"><b>5</b><span>Critical</span></div>
+    <div class="stat"><b>16</b><span>High</span></div>
+    <div class="stat"><b>21</b><span>Medium</span></div>
+    <div class="stat"><b>8</b><span>Low</span></div>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <a href="#images">Images</a><a href="#alignment">Alignment</a><a href="#spacing">Spacing &amp; crowding</a>
+    <a href="#type">Typography</a><a href="#design">Visual design</a><a href="#ux">UX &amp; content</a>
+    <a href="#a11y">Accessibility</a><a href="#perf">Performance</a><a href="#optimised">Optimisations applied</a>
+  </nav>
+
+  <!-- IMAGES -->
+  <section id="images">
+    <h2>Images</h2>
+    <p class="sec-intro">The weakest part of the site. The photos are good, but most are low-resolution phone exports stretched far past their real size, and the same six photos repeat on every page.</p>
+
+    <div class="finding critical"><div class="f-head"><h3>FAQs hero stretches a 656px photo across the full screen</h3><span class="sev">Critical</span></div>
+      <p><code>balance-ritual.jpg</code> is 656×492. As a full-viewport hero it is upscaled about 2.2× on a 1440 desktop, and about 4.4× on a retina screen. The close-up of faces turns soft and pixelated. It is the blurriest image on the site.</p>
+      <p class="fix">Get the original photo (at least 2400px wide) or use a different, high-resolution photo for this hero.</p>
+      <div class="where">src/app/faqs/page.tsx:22 · public/images/balance-ritual.jpg</div></div>
+
+    <div class="finding critical"><div class="f-head"><h3>Classes hero and Beginner's photo are too small and blurry</h3><span class="sev">Critical</span></div>
+      <p><code>daily-ritual.jpg</code> (1117px) fills the Classes hero full-width, so it looks soft. <code>beginners-ritual.jpg</code> (770px) is motion-blurred in the original, and this is obvious on the Classes page card, the Pricing intro panel and the home card.</p>
+      <p class="fix">Ask the studio for full-resolution originals (2400–3000px long edge). Replace the Beginner's photo with a sharp shot.</p>
+      <div class="where">src/app/classes/page.tsx:23 · src/app/pricing/page.tsx:36 · src/data/classes.ts:52</div></div>
+
+    <div class="finding critical"><div class="f-head"><h3>The same photos repeat on every page</h3><span class="sev">Critical</span></div>
+      <p>Only 6 photos cover 6 pages. <code>stars.jpg</code> appears 5+ times (stats tile, stars band, pricing card, every closing band, contact hero). <code>strength-ritual.jpg</code> is the home arch <em>and</em> the card directly below it, then the Pricing hero. <code>daily-ritual.jpg</code> is the Classes hero, the first card under it, and the Contact side image. Visitors notice this and the site feels thin.</p>
+      <p class="fix">Shoot or source 10–14 more photos: instructor portraits, detail shots (springs, grip socks, towels), reception, exterior or street, and the ceiling at night. Give each page hero its own image.</p>
+      <div class="where">src/components/StarsBand.tsx:24 · src/components/home/About.tsx:51,68 · src/app/contact/page.tsx:29,63</div></div>
+
+    <div class="finding high"><div class="f-head"><h3>The "night sky" image is a grey ceiling</h3><span class="sev">High</span></div>
+      <p><code>stars.jpg</code> is a daylight photo of a grey ceiling with fibre-optic points. Behind white headlines it looks like a dusty grey wall, not a night sky. The 46 CSS "twinkle" dots on top double up with the photo's own points and look noisy.</p>
+      <p class="fix">Use a photo of the ceiling taken with the room lights off, or a deep espresso-to-ink gradient with the CSS stars only. Drop the photo where it sits behind text at 30–35% opacity.</p>
+      <div class="where">src/components/StarsBand.tsx:23-44 · src/components/home/PricingTeaser.tsx:18 · src/components/home/About.tsx:51</div></div>
+
+    <div class="finding high"><div class="f-head"><h3>Home hero shows the brand name twice</h3><span class="sev">High</span></div>
+      <p>The giant "RITUAL" wordmark sits right over the lit "RITUAL PILATES" sign in the photo, and the mirrors repeat the sign twice more, reversed. On mobile it reads "RITUAL PILATES / RITUAL" stacked. With the header logo, that is four or five brand marks in one screen, and the photo's best feature (the arches and reformers) is covered.</p>
+      <p class="fix">Shift <code>object-position</code> so the sign sits above the wordmark, or crop to the reformer rows. Alternatively, shrink the wordmark to about 60% width and align it left.</p>
+      <div class="where">src/components/home/Hero.tsx:44-67</div></div>
+
+    <div class="finding high"><div class="f-head"><h3>Bad crops on cards and heroes</h3><span class="sev">High</span></div>
+      <p>The Beginner's arch card shows only knees and a blurred hand. The Schedule hero on mobile crops to a pixelated sign. The About arch crops the "RITU…" sign at the top, so it reads as a cut-off word.</p>
+      <p class="fix">Set <code>object-position</code> per image (for example, faces at top 30%) and pick portrait-friendly photos for the 3:4.4 arch cards.</p>
+      <div class="where">src/components/ClassCard.tsx:14-20 · src/app/schedule/page.tsx:23 · src/components/home/About.tsx:72</div></div>
+
+    <div class="finding medium"><div class="f-head"><h3>All class photos look alike</h3><span class="sev">Medium</span></div>
+      <p>All four classes show the same models, outfits and pose framing, so they don't help tell the classes apart (Strength vs Balance vs Beginner's).</p>
+      <p class="fix">Brief the next shoot per class: heavier springs and sweat for Strength, slow stretch and soft light for Balance, an instructor guiding someone for Beginner's.</p>
+      <div class="where">src/data/classes.ts</div></div>
+
+    <div class="finding medium"><div class="f-head"><h3>Map shows an empty grey box until it loads, and on any load failure</h3><span class="sev">Medium</span></div>
+      <p>The Google Maps iframe sits on a plain grey <code>bg-stone-deep</code> block. On slow connections, with blockers, or before lazy-load fires, users see a large empty panel (about 280px on mobile, about 470px on desktop). It is a dead block on 3 pages.</p>
+      <p class="fix">Use a static map image or a studio exterior photo with a "View on Google Maps" button, and load the iframe only on click.</p>
+      <div class="where">src/components/FindUs.tsx:46-54</div></div>
+  </section>
+
+  <!-- ALIGNMENT -->
+  <section id="alignment">
+    <h2>Alignment</h2>
+    <p class="sec-intro">Mostly on the grid, but there are ragged edges where buttons wrap and where numerals have different widths.</p>
+
+    <div class="finding high"><div class="f-head"><h3>Stacked buttons have different widths on mobile</h3><span class="sev">High</span></div>
+      <p>Every button pair uses <code>flex flex-wrap gap-3</code>. On 390px screens the second button wraps under the first with a different width ("Book a class" 199px over "Explore classes" 236px), leaving ragged right edges. It happens in the Hero, About, the stars band, Find Us, every closing band and the class cards.</p>
+      <p class="fix">On mobile, make pairs full-width (<code>grid grid-cols-1 sm:flex</code>, with <code>w-full sm:w-auto</code> on the buttons) or keep them side by side as a 2-column grid with shorter labels.</p>
+      <div class="where">src/components/home/Hero.tsx:75 · src/components/home/About.tsx:28 · src/components/FindUs.tsx:36 · src/components/ClosingBand.tsx:12 · src/app/classes/page.tsx:63 · src/app/page.tsx:26</div></div>
+
+    <div class="finding medium"><div class="f-head"><h3>FAQ topic labels don't line up</h3><span class="sev">Medium</span></div>
+      <p>The "01 / 02 / 03 / 04" numbers use proportional figures, so the topic names start at different x positions (Booking 84px, Beginners 88px, What to bring 89px).</p>
+      <p class="fix">Add <code>tabular-nums</code> and a fixed width (<code>w-6</code>) to the number span.</p>
+      <div class="where">src/app/faqs/page.tsx:36</div></div>
+
+    <div class="finding medium"><div class="f-head"><h3>Class number sits off the title baseline</h3><span class="sev">Medium</span></div>
+      <p>"01"–"04" on the Classes cards are set larger than the title and aligned with <code>items-start</code>, so they float above it. On mobile the title wraps to two lines and the number hangs beside the first line only.</p>
+      <p class="fix">Use <code>items-baseline</code>, or move the number above the title as a small label.</p>
+      <div class="where">src/app/classes/page.tsx:45-48</div></div>
+
+    <div class="finding medium"><div class="f-head"><h3>"Rp" prefix and "/month" suffix sit at odd baselines</h3><span class="sev">Medium</span></div>
+      <p>Prices pair a 12px "Rp" with 48–96px digits. "Rp" drifts to the far bottom-left and "/month" floats beside the light digits, and the three rows of the pricing teaser don't share a right edge, because the "/month" row is wider.</p>
+      <p class="fix">Put "Rp" as a superscript-style label at cap height (<code>self-start mt-2</code>), and reserve a fixed-width slot for the unit so every price ends at the same edge.</p>
+      <div class="where">src/components/home/PricingTeaser.tsx:66-70 · src/components/PlanCard.tsx:19-24</div></div>
+
+    <div class="finding low"><div class="f-head"><h3>"Pilates Studio" lockup in the footer is off-centre</h3><span class="sev">Low</span></div>
+      <p>The footer logo PNG has "PILATES STUDIO" centred under the wordmark, while the tagline below aligns left. The two left edges don't match.</p>
+      <p class="fix">Use the wordmark-only logo in the footer, or centre the whole footer brand block.</p>
+      <div class="where">src/components/Footer.tsx:12</div></div>
+  </section>
+
+  <!-- SPACING -->
+  <section id="spacing">
+    <h2>Spacing &amp; crowded layouts</h2>
+    <p class="sec-intro">Section padding is very tight for a "luxury, calm" brand. Big type with little space around it makes pages feel busy.</p>
+
+    <div class="finding critical"><div class="f-head"><h3>Section spacing is too tight for a premium brand</h3><span class="sev">Critical</span></div>
+      <p><code>.section</code> padding is 3rem (54px) on mobile and 3.5rem (63px) on desktop. With 72–144px headlines this leaves sections almost touching: About runs straight into Classes, and Pricing into Find Us. Boutique studio sites usually use 96–160px on desktop.</p>
+      <p class="fix">Set <code>.section</code> to <code>padding-block: clamp(4.5rem, 10vw, 9rem)</code>, and add more space above big headings than below them.</p>
+      <div class="where">src/app/globals.css:128-135</div></div>
+
+    <div class="finding high"><div class="f-head"><h3>Home "About" block is too busy</h3><span class="sev">High</span></div>
+      <p>One 12-column section holds a 7xl headline, a paragraph, two buttons, a photo tile, a 3-stat tile and a tall arch photo, with 16–20px gutters. On mobile it becomes one long stack: headline, 2 buttons, 2 tiles, then another full-height arch photo.</p>
+      <p class="fix">Split it into two rows: (1) headline and copy beside the arch, (2) a stats band. On mobile, hide the small photo tile and show the stats as a single row of three.</p>
+      <div class="where">src/components/home/About.tsx:15-76</div></div>
+
+    <div class="finding high"><div class="f-head"><h3>Schedule desktop grid is a wall of 26 identical cards</h3><span class="sev">High</span></div>
+      <p>Six columns of 4–5 boxed cards, each with a big time, a dot, a class name, a coach and "50 min", look the same at a glance. "50 min" is repeated 26 times and hard to scan.</p>
+      <p class="fix">Drop the card borders and backgrounds and use a table-like timetable with time rows down the left. Remove "50 min" (all classes are 50 min) and show the coach on hover or in smaller text.</p>
+      <div class="where">src/components/ScheduleBoard.tsx:14-36, 71-82</div></div>
+
+    <div class="finding high"><div class="f-head"><h3>Mobile pricing rows wrap into 3–4 lines</h3><span class="sev">High</span></div>
+      <p>On 390px the price list squeezes the description into a narrow column: "Unlimited classes · Month to month" wraps into 4 lines and "1 class · Valid 14 days" into 2, next to a big price. The arrow button is hidden on mobile, so the rows don't look tappable.</p>
+      <p class="fix">On mobile, stack the name and description above the price, or show only the credits ("5 classes") and move validity into small text. Keep a chevron visible.</p>
+      <div class="where">src/components/home/PricingTeaser.tsx:51-75</div></div>
+
+    <div class="finding medium"><div class="f-head"><h3>Find Us card has awkward empty gaps on desktop</h3><span class="sev">Medium</span></div>
+      <p><code>EndScreen</code> stretches the block to fill the viewport and <code>justify-between</code> spreads the heading, details and buttons apart. The result is about 100px empty bands between groups that look unintentional.</p>
+      <p class="fix">Use a fixed internal rhythm (<code>gap-8</code>) and top-align the content. Let the map take the extra height.</p>
+      <div class="where">src/components/FindUs.tsx:9 · src/components/EndScreen.tsx:12</div></div>
+
+    <div class="finding medium"><div class="f-head"><h3>Stats tile is cramped on mobile</h3><span class="sev">Medium</span></div>
+      <p>The 2-of-5-column stats tile is about 127px wide on mobile: labels wrap ("MINUTE / CLASSES") and the dividers nearly touch the numbers.</p>
+      <p class="fix">See the About fix above: a full-width row of three stats on mobile.</p>
+      <div class="where">src/components/home/About.tsx:59-69</div></div>
+
+    <div class="finding medium"><div class="f-head"><h3>Text overlay covers half of each class card on mobile</h3><span class="sev">Medium</span></div>
+      <p>On the 2-column mobile grid, the gradient, label, title and "Book" link take up about 50% of each arch card and cover the faces in the photo.</p>
+      <p class="fix">Use one card per row (horizontal scroll or a 1-column stack) on mobile, or put the title below the image.</p>
+      <div class="where">src/components/home/ClassesShowcase.tsx:45 · src/components/ClassCard.tsx:21-36</div></div>
+
+    <div class="finding low"><div class="f-head"><h3>Footer is tight</h3><span class="sev">Low</span></div>
+      <p>The footer's 40px top padding and 14px bottom bar feel squeezed under large sections. The bottom bar wraps into 2 lines on mobile.</p>
+      <p class="fix">Use <code>pt-16 pb-10</code>, and add <code>py-6</code> to the bottom bar.</p>
+      <div class="where">src/components/Footer.tsx:10, 58</div></div>
+  </section>
+
+  <!-- TYPOGRAPHY -->
+  <section id="type">
+    <h2>Typography</h2>
+    <div class="finding high"><div class="f-head"><h3>Too much tiny uppercase text (10.8–11.7px)</h3><span class="sev">High</span></div>
+      <p>Labels at <code>0.6rem</code>/<code>0.65rem</code> render at 10.8–11.7px with wide 0.18–0.24em tracking: class card meta, stat labels, plan validity, class tags, schedule "Book" and the footer legal line. Small, widely-spaced capitals are hard to read, especially on the photo overlays.</p>
+      <p class="fix">Set the smallest label size to 12–13px (<code>0.72rem</code> at the 18px root) and reduce tracking to about 0.14em.</p>
+      <div class="where">src/components/ClassCard.tsx:23,33 · src/components/home/About.tsx:55 · src/components/PlanCard.tsx:15 · src/app/classes/page.tsx:54 · src/components/ScheduleBoard.tsx:32</div></div>
+
+    <div class="finding high"><div class="f-head"><h3>"Discover your ritual" heading shrinks to 25px on mobile</h3><span class="sev">High</span></div>
+      <p><code>text-[6.4vw] whitespace-nowrap</code> makes this H2 about 25px on mobile, much smaller than the other H2s (36px+). It breaks the heading scale and looks like a subtitle.</p>
+      <p class="fix">Remove <code>whitespace-nowrap</code> and the vw size, and use <code>text-4xl sm:text-5xl lg:text-6xl</code> like the other sections.</p>
+      <div class="where">src/components/home/ClassesShowcase.tsx:37</div></div>
+
+    <div class="finding medium"><div class="f-head"><h3>Nav used a font weight that isn't loaded</h3><span class="sev">Medium</span></div>
+      <p>The nav used <code>font-bold</code> (700), but only Montserrat 200–600 is loaded, so the browser faked the bold, and fake bold renders uneven. Bold nav next to light, airy display type also clashed. <span class="tag-ok">Fixed</span> Now <code>font-semibold</code>.</p>
+      <div class="where">src/components/Header.tsx:74 · src/app/layout.tsx:11</div></div>
+
+    <div class="finding medium"><div class="f-head"><h3>Lone words left on their own line</h3><span class="sev">Medium</span></div>
+      <p>"Rp600K." drops alone onto the second line of the Classes closing band, "spot." in the Schedule band, and "a ritual." in the mobile hero.</p>
+      <p class="fix">Add <code>text-wrap: pretty</code> to body copy, and a non-breaking space in "three classes for&nbsp;Rp600K".</p>
+      <div class="where">src/components/ClosingBand.tsx:11 · src/components/home/Hero.tsx:71</div></div>
+
+    <div class="finding low"><div class="f-head"><h3>Time format "8:00am" and straight apostrophes</h3><span class="sev">Low</span></div>
+      <p>Times have no space ("8:00am") and aren't tabular, so the schedule columns jitter. Apostrophes in copy are straight (<code>'</code>) rather than typographic (<code>’</code>), for example "Beginner's" and "we're".</p>
+      <p class="fix">Use "8:00 am" with <code>tabular-nums</code>, and curly apostrophes in the data files.</p>
+      <div class="where">src/components/ScheduleBoard.tsx:16,24 · src/data/*.ts</div></div>
+  </section>
+
+  <!-- VISUAL DESIGN -->
+  <section id="design">
+    <h2>Visual design</h2>
+    <div class="finding high"><div class="f-head"><h3>Every inner page uses the same template</h3><span class="sev">High</span></div>
+      <p>Each inner page is: a 100svh photo hero with a giant uppercase word, then content, then a grey stars band, then the footer. Every page costs a full screen of scrolling before any useful content, and on Schedule, FAQs and Contact visitors want the information immediately.</p>
+      <p class="fix">Keep the full-height hero for Home only. Inner pages: a 55–65svh hero (or a text-only header) so content appears above the fold.</p>
+      <div class="where">src/components/PageHero.tsx:17</div></div>
+
+    <div class="finding high"><div class="f-head"><h3>Too many dark panels competing for attention</h3><span class="sev">High</span></div>
+      <p>On Pricing, the Intro Offer panel, the Annual card and the Find Us card are all espresso. On Home, the stats tile, intro card, Find Us and footer are all dark. When everything is highlighted, nothing stands out, and the page looks heavy instead of "light, airy".</p>
+      <p class="fix">Keep one dark highlight per screen (the Intro Offer). Make the Annual card light with a "Best value" badge, and make Find Us light with a dark map.</p>
+      <div class="where">src/data/pricing.ts:42 · src/components/PlanCard.tsx:5 · src/components/FindUs.tsx:9</div></div>
+
+    <div class="finding medium"><div class="f-head"><h3>Schedule colour dots are almost the same colour</h3><span class="sev">Medium</span></div>
+      <p>Daily (#504132) and Strength (#5e5345) are nearly identical browns, and Balance and Beginner's are two similar beiges. The legend doesn't help people tell classes apart, and colour is the only cue.</p>
+      <p class="fix">Pick clearly different shades (for example espresso, terracotta, sage and sand), or use a short text tag ("STR", "BAL") next to the class name.</p>
+      <div class="where">src/components/ScheduleBoard.tsx:7-12</div></div>
+
+    <div class="finding medium"><div class="f-head"><h3>Card corner radii don't match</h3><span class="sev">Medium</span></div>
+      <p>The site mixes <code>rounded-3xl</code> (24px), <code>rounded-[1.75rem]</code> (31.5px at the 18px root), <code>rounded-2xl</code>, full-pill buttons and arches with no clear rule. On the home page the photo tile and stats tile use a different radius from the pricing cards below them.</p>
+      <p class="fix">Define 2 radius tokens (card: 28px, inner: 16px) in <code>@theme</code> and use them everywhere.</p>
+      <div class="where">src/components/home/About.tsx:40,50 · src/app/globals.css</div></div>
+
+    <div class="finding medium"><div class="f-head"><h3>Hard-coded colours outside the theme</h3><span class="sev">Medium</span></div>
+      <p><code>#9a8a76</code>, <code>#b9ab97</code> and <code>#fff</code> are written inline instead of as theme tokens, which makes the palette harder to keep consistent.</p>
+      <p class="fix">Add <code>--color-sand</code> and <code>--color-clay</code> to <code>@theme</code>.</p>
+      <div class="where">src/components/ScheduleBoard.tsx:10-11 · src/app/globals.css:98</div></div>
+
+    <div class="finding low"><div class="f-head"><h3>The top-of-page marquee doesn't add anything</h3><span class="sev">Low</span></div>
+      <p>The scrolling ticker repeats class names that appear again two sections later. It adds motion without information and cuts words off at the edges ("CAN…").</p>
+      <p class="fix">Remove it, or replace it with a single line of proof ("Max 8 reformers · 50 min · Canggu").</p>
+      <div class="where">src/components/Marquee.tsx</div></div>
+  </section>
+
+  <!-- UX -->
+  <section id="ux">
+    <h2>UX &amp; content</h2>
+    <div class="finding critical"><div class="f-head"><h3>No people, reviews or proof anywhere</h3><span class="sev">Critical</span></div>
+      <p>The schedule names six coaches, but there are no instructor bios, photos or reviews, no Google rating, and no client quotes. For a premium-priced studio (Rp280K per class) trust is the main reason people book, and this is the biggest content gap.</p>
+      <p class="fix">Add a "Your instructors" section (photo, 1 line, specialities) and 3 short Google reviews with the star rating on Home and Pricing.</p>
+      <div class="where">src/app/page.tsx</div></div>
+
+    <div class="finding high"><div class="f-head"><h3>"Book a class" appears 6–8 times per page with no next step</h3><span class="sev">High</span></div>
+      <p>On Home, "Book a class" appears in the header, hero, About, stars band, the WhatsApp float and Find Us, and every one opens WhatsApp with the same generic message. Users don't learn what happens next (reply time, payment, confirmation).</p>
+      <p class="fix">Cut it to 2–3 per page. Add a small line under the main button: "Opens WhatsApp · we confirm within 1 hour".</p>
+      <div class="where">src/lib/whatsapp.ts · multiple components</div></div>
+
+    <div class="finding high"><div class="f-head"><h3>Pricing doesn't show the cost per class or compare plans</h3><span class="sev">High</span></div>
+      <p>There is no price per class (280K vs 250K in a 5-pack vs 250K in a 10-pack), so buyers can't see the benefit of a pack. "Best value" sits as a bullet point instead of a badge. "one time" repeats on every pack. Five identical "Buy now" buttons don't say what they buy.</p>
+      <p class="fix">Add "Rp250K / class" under each pack price, a real "Best value" badge, and specific labels ("Buy 5-class pack").</p>
+      <div class="where">src/components/PlanCard.tsx:25-27,45 · src/data/pricing.ts</div></div>
+
+    <div class="finding high"><div class="f-head"><h3>FAQ page is too thin</h3><span class="sev">High</span></div>
+      <p>Only 7 questions, with a full sticky topic sidebar for them (two topics have just 1–2 questions). There are no answers on price, parking, showers, private sessions, pregnancy or injuries, or age limits, which are the questions new clients actually ask.</p>
+      <p class="fix">Expand to 15–20 questions or drop the sidebar. Add "Pricing &amp; packs" and "At the studio" topics.</p>
+      <div class="where">src/data/faqs.ts · src/app/faqs/page.tsx:28-45</div></div>
+
+    <div class="finding medium"><div class="f-head"><h3>Desktop schedule cards give no hint they can be tapped</h3><span class="sev">Medium</span></div>
+      <p>The "Book" label is hidden from <code>lg</code> up, so on desktop the cards look like plain information until hovered. The hero says "Tap any class to reserve" but nothing on the card says so.</p>
+      <p class="fix">Show a small arrow or "Book" on every card, and only reveal colour on hover.</p>
+      <div class="where">src/components/ScheduleBoard.tsx:32</div></div>
+
+    <div class="finding medium"><div class="f-head"><h3>Contact page offers WhatsApp four times</h3><span class="sev">Medium</span></div>
+      <p>WhatsApp appears as a channel card, the form submit, the Find Us button and the floating button. The form also only opens WhatsApp, so it duplicates the card above it.</p>
+      <p class="fix">Keep the form (it pre-fills a useful message) and the channel cards. Remove the WhatsApp button from Find Us on this page.</p>
+      <div class="where">src/app/contact/page.tsx · src/components/FindUs.tsx:40</div></div>
+
+    <div class="finding medium"><div class="f-head"><h3>The hero headline is an image, not text</h3><span class="sev">Medium</span></div>
+      <p>The home H1 is an image with an <code>sr-only</code> label. Search engines see "Ritual Pilates Studio" but no keywords ("Reformer Pilates Canggu").</p>
+      <p class="fix">Make the visible tagline an <code>&lt;h1&gt;</code> ("Reformer Pilates under the stars in Canggu") and keep the wordmark as decoration.</p>
+      <div class="where">src/components/home/Hero.tsx:57-68</div></div>
+
+    <div class="finding low"><div class="f-head"><h3>The schedule says "This week" but never changes</h3><span class="sev">Low</span></div>
+      <p>The data is a fixed list with no dates, so "This week" is misleading if the timetable changes.</p>
+      <p class="fix">Rename to "Weekly timetable", or show the date range.</p>
+      <div class="where">src/app/schedule/page.tsx:28</div></div>
+  </section>
+
+  <!-- A11Y -->
+  <section id="a11y">
+    <h2>Accessibility</h2>
+    <p class="sec-intro">These checks follow Vercel's Web Interface Guidelines. The basics are good (visible focus rings, a reduced-motion fallback, labelled icon buttons, <code>aria-expanded</code> on the accordions), but there are gaps.</p>
+
+    <div class="finding high"><div class="f-head"><h3>Some text fails the minimum contrast ratio</h3><span class="sev">High</span></div>
+      <p>The footer legal line (<code>text-stone/50</code> on espresso-deep) measures about 3.5:1 at 11px. The schedule "Book" label (<code>opacity-60</code> on mist) is about 3.7:1. Both need 4.5:1 for small text.</p>
+      <p class="fix">Use <code>text-stone/70</code> and remove <code>opacity-60</code>.</p>
+      <div class="where">src/components/Footer.tsx:58 · src/components/ScheduleBoard.tsx:32</div></div>
+
+    <div class="finding medium"><div class="f-head"><h3>No skip link, and the mobile menu doesn't trap focus or close on Escape</h3><span class="sev">Medium</span></div>
+      <p>There is no "Skip to content" link. The open mobile menu is full-screen, but Tab can still reach the page behind it, and Escape doesn't close it.</p>
+      <p class="fix">Add a skip link to <code>#main</code>. On open, mark the page behind as inert and close on <code>Escape</code>.</p>
+      <div class="where">src/app/layout.tsx:40 · src/components/Header.tsx</div></div>
+
+    <div class="finding medium"><div class="f-head"><h3>Schedule day tabs can't be used with arrow keys</h3><span class="sev">Medium</span></div>
+      <p>The tabs use <code>role="tablist"</code>, which tells screen-reader users to expect arrow-key navigation, but there is no handler. The panel also lacks <code>aria-labelledby</code>.</p>
+      <p class="fix">Add Left/Right arrow handling with roving <code>tabIndex</code>, or drop the tab roles and use plain buttons.</p>
+      <div class="where">src/components/ScheduleBoard.tsx:46-66</div></div>
+
+    <div class="finding medium"><div class="f-head"><h3>Form placeholders repeat the labels</h3><span class="sev">Medium</span></div>
+      <p>"Your name" and "How can we help?" repeat the labels. The name field is missing <code>spellCheck={false}</code>, and the submit opens a new tab with no warning.</p>
+      <p class="fix">Use example placeholders ("e.g. Sarah"). Add "(opens WhatsApp)" to the submit label.</p>
+      <div class="where">src/components/ContactForm.tsx:47,52,55</div></div>
+
+    <div class="finding low"><div class="f-head"><h3>External links don't say they open a new tab</h3><span class="sev">Low</span></div>
+      <p>About 20 <code>target="_blank"</code> links have no visible or screen-reader hint.</p>
+      <p class="fix">Add a visually-hidden "(opens in new tab)" or an external-link icon to the shared link styles.</p>
+      <div class="where">Site-wide</div></div>
+
+    <div class="finding low"><div class="f-head"><h3>Footer links have small tap targets</h3><span class="sev">Low</span></div>
+      <p>Footer nav links are 18px tall, and the contact rows are 23px tall. The recommended minimum is 44px.</p>
+      <p class="fix">Add <code>py-3</code> to the footer links (or <code>min-h-11 inline-flex items-center</code>).</p>
+      <div class="where">src/components/Footer.tsx:20-26, 31-54</div></div>
+  </section>
+
+  <!-- PERF -->
+  <section id="perf">
+    <h2>Performance</h2>
+    <div class="finding high"><div class="f-head"><h3>Logos were downloaded at full width</h3><span class="sev">High</span></div>
+      <p>The hero wordmark had no <code>sizes</code> attribute, so phones downloaded the 2099px version for a 345px display. The footer logo also loaded at 2099px for 192px. <span class="tag-ok">Fixed</span></p>
+      <div class="where">src/components/home/Hero.tsx · src/components/Footer.tsx</div></div>
+
+    <div class="finding medium"><div class="f-head"><h3>Three animation libraries for one site</h3><span class="sev">Medium</span></div>
+      <p>The site shipped GSAP, Lenis <em>and</em> Motion. Motion was used only for the mobile menu wipe and the FAQ accordion, which CSS can do. <span class="tag-ok">Fixed</span> Motion was removed.</p>
+      <div class="where">package.json · src/components/Header.tsx · src/components/FaqList.tsx</div></div>
+
+    <div class="finding medium"><div class="f-head"><h3>Google Maps iframe loads on 3 pages</h3><span class="sev">Medium</span></div>
+      <p>The Maps embed pulls about 500 KB+ of third-party JavaScript every time Find Us scrolls into view (Home, Pricing, Contact).</p>
+      <p class="fix">Load the map only on click (see the Images section).</p>
+      <div class="where">src/components/FindUs.tsx:47</div></div>
+
+    <div class="finding low"><div class="f-head"><h3>Scroll-jacking and constant parallax</h3><span class="sev">Low</span></div>
+      <p>Lenis smooth-scroll and up to 4 scrubbed parallax layers per page cost main-thread time on low-end Android phones, and some users find smooth-scroll nauseating. It is already turned off for reduced-motion users, which is good.</p>
+      <p class="fix">Consider turning Lenis off on touch devices (<code>matchMedia('(pointer: coarse)')</code>).</p>
+      <div class="where">src/components/SmoothScroll.tsx:16-30</div></div>
+  </section>
+
+  <!-- OPTIMISED -->
+  <section id="optimised">
+    <h2>Optimisations applied</h2>
+    <p class="sec-intro">Changes made in the codebase to keep the Vercel deployment and its image cache small. The production build and lint pass. The mobile menu and FAQ accordion were re-tested in a browser.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Change</th><th>Before</th><th>After</th></tr></thead>
+      <tbody>
+        <tr><td>Header and footer logos resized to 640px (still sharp at 3× density)</td><td class="num">3 × 33 KB</td><td class="num">3 × 7 KB</td></tr>
+        <tr><td>Wordmark and favicon PNGs recompressed (same dimensions)</td><td class="num">22 KB + 13.5 KB</td><td class="num">12 KB + 4.4 KB</td></tr>
+        <tr><td>Deleted the unused <code>wordmark-brown.png</code></td><td class="num">22 KB</td><td class="num">0</td></tr>
+        <tr><td><strong><code>public/</code> folder total</strong></td><td class="num"><strong>740 KB</strong></td><td class="num"><strong>620 KB</strong></td></tr>
+        <tr><td>Removed the <code>motion</code> library; the menu and accordion now use CSS transitions</td><td class="num">1.2 MB static</td><td class="num">1019 KB static</td></tr>
+        <tr><td>Image cache: WebP only, quality 75 only, 4 device widths + 3 small widths, 31-day cache</td><td class="num">8 + 7 widths</td><td class="num">4 + 3 widths</td></tr>
+        <tr><td>Correct <code>sizes</code> on the wordmark, footer logo, class cards and stats tile</td><td class="num">2099px to phones</td><td class="num">640–1920px as needed</td></tr>
+        <tr><td>Nav weight 700 (faked) changed to 600 (loaded)</td><td class="num">Fake bold</td><td class="num">Real font weight</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="note" style="margin-top:12px">
+      <strong>What gets uploaded to Vercel</strong>
+      <ul>
+        <li><code>node_modules</code>, <code>.next</code>, <code>.vercel</code>, <code>.env*</code> and <code>*.tsbuildinfo</code> are already git-ignored, so Vercel installs and builds them itself. They don't count toward the repo.</li>
+        <li>All 7 routes are pre-rendered as static HTML, so there are no server functions to bill.</li>
+        <li>I didn't recompress the photos. They are already low-resolution, and another lossy pass would make the blur worse. Vercel's optimiser serves them as WebP at the right width. When you get high-resolution originals, export them at 2400px wide, JPEG quality 80, before committing (about 250–400 KB each).</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="end"><div class="wrap">Ritual Pilates Studio · UI/UX audit · Severity scale: Critical (hurts trust or conversion), High (clearly visible problem), Medium (polish and consistency), Low (nice to have).</div></footer>
+</body>
+</html>
